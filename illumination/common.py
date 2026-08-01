@@ -54,11 +54,48 @@ class TrainItems:
     classes: list[str]
 
 
+def resolve_data_dir(data_dir: Path, train_subdir: str = "train") -> Path:
+    """--data-dir ni tekshiradi va noto'g'ri berilganda foydali xabar chiqaradi.
+
+    Agar berilgan katalogda train_subdir bo'lmasa, bir qavat pastdan qidiradi —
+    masalan `.../goinfre` berilib, data aslida `.../goinfre/11/data_.../` da bo'lsa,
+    uni topib beradi (yagona nomzod bo'lsa).
+    """
+    data_dir = Path(data_dir).expanduser()
+
+    if (data_dir / train_subdir).is_dir():
+        return data_dir
+
+    if not data_dir.is_dir():
+        raise SystemExit(
+            f"Katalog mavjud emas: {data_dir}\n"
+            f"  --data-dir ni tekshiring (yo'lda papka nomi tushib qolmaganmi?)."
+        )
+
+    # Bir qavat pastda train/ saqlaydigan papkalarni qidiramiz
+    candidates = [p for p in sorted(data_dir.iterdir()) if p.is_dir() and (p / train_subdir).is_dir()]
+    if len(candidates) == 1:
+        print(f"Eslatma: '{data_dir}' ichida '{train_subdir}/' yo'q, '{candidates[0]}' ishlatilyapti.")
+        return candidates[0]
+
+    contents = [p.name for p in sorted(data_dir.iterdir())][:20]
+    hint = f"\n  '{data_dir}' ichida bor: {contents}" if contents else "\n  Katalog bo'sh."
+    if len(candidates) > 1:
+        hint += f"\n  Bir nechta nomzod topildi: {[str(c) for c in candidates]} — aniq birini ko'rsating."
+    raise SystemExit(f"'{data_dir}/{train_subdir}' topilmadi.{hint}")
+
+
 def scan_train_dir(train_dir: Path) -> TrainItems:
     """train/<class_name>/*.png strukturasini o'qiydi."""
+    if not train_dir.is_dir():
+        raise SystemExit(
+            f"Train papkasi topilmadi: {train_dir}\n"
+            f"  --data-dir sifatida train/ va test/ ni O'Z ICHIGA OLGAN katalogni bering."
+        )
+
     class_dirs = sorted(p for p in train_dir.iterdir() if p.is_dir())
     if not class_dirs:
-        raise RuntimeError(f"'{train_dir}' ichida klass papkalari topilmadi.")
+        raise SystemExit(f"'{train_dir}' ichida klass papkalari topilmadi.")
 
     classes = [d.name for d in class_dirs]
     paths: list[Path] = []

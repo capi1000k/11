@@ -25,7 +25,7 @@ from sklearn.metrics import accuracy_score, classification_report, f1_score
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
 from sklearn.inspection import permutation_importance
 
-from common import list_images, scan_train_dir, seed_everything
+from common import list_images, resolve_data_dir, scan_train_dir, seed_everything
 
 SIZE = 256
 
@@ -186,7 +186,7 @@ def main() -> None:
     args = ap.parse_args()
 
     seed_everything(args.seed)
-    data_dir = Path(args.data_dir).expanduser()
+    data_dir = resolve_data_dir(Path(args.data_dir), args.train_subdir)
     cache_dir = Path(args.cache_dir)
 
     items = scan_train_dir(data_dir / args.train_subdir)

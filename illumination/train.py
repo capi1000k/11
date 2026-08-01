@@ -29,6 +29,7 @@ from common import (
     build_transforms,
     dataloader_workers,
     pick_device,
+    resolve_data_dir,
     scan_train_dir,
     seed_everything,
 )
@@ -111,10 +112,8 @@ def main() -> None:
     args = parse_args()
     seed_everything(args.seed)
 
-    data_dir = Path(args.data_dir).expanduser()
+    data_dir = resolve_data_dir(Path(args.data_dir), args.train_subdir)
     train_dir = data_dir / args.train_subdir
-    if not train_dir.is_dir():
-        raise SystemExit(f"Train papkasi topilmadi: {train_dir}")
 
     out_dir = Path(args.out_dir).expanduser()
     out_dir.mkdir(parents=True, exist_ok=True)

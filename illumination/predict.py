@@ -27,6 +27,7 @@ from common import (
     dataloader_workers,
     list_images,
     pick_device,
+    resolve_data_dir,
 )
 
 
@@ -96,10 +97,8 @@ def predict(models, loader, device, tta: bool, num_classes: int):
 def main() -> None:
     args = parse_args()
 
-    data_dir = Path(args.data_dir).expanduser()
+    data_dir = resolve_data_dir(Path(args.data_dir), args.test_subdir)
     test_dir = data_dir / args.test_subdir
-    if not test_dir.is_dir():
-        raise SystemExit(f"Test papkasi topilmadi: {test_dir}")
 
     device = pick_device(args.device)
     models, classes, img_size = load_checkpoints(Path(args.ckpt_dir).expanduser(), device)

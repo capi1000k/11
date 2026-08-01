@@ -25,7 +25,7 @@ from sklearn.model_selection import StratifiedKFold, cross_val_predict
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from common import list_images, scan_train_dir, seed_everything
+from common import list_images, resolve_data_dir, scan_train_dir, seed_everything
 
 
 def extract_features(path: Path) -> np.ndarray:
@@ -80,7 +80,7 @@ def main() -> None:
     args = ap.parse_args()
 
     seed_everything(args.seed)
-    data_dir = Path(args.data_dir).expanduser()
+    data_dir = resolve_data_dir(Path(args.data_dir), args.train_subdir)
 
     items = scan_train_dir(data_dir / args.train_subdir)
     print(f"Klasslar: {items.classes} | {len(items.paths)} ta train rasm")

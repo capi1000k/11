@@ -25,7 +25,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from common import list_images, scan_train_dir
+from common import list_images, resolve_data_dir, scan_train_dir
 
 
 def load_bgr(path: Path, size: int | None = 256) -> np.ndarray:
@@ -149,7 +149,7 @@ def main() -> None:
     ap.add_argument("--out-montage", default="diagnose_samples.png")
     args = ap.parse_args()
 
-    data_dir = Path(args.data_dir).expanduser()
+    data_dir = resolve_data_dir(Path(args.data_dir), args.train_subdir)
     items = scan_train_dir(data_dir / args.train_subdir)
     classes = items.classes
 
